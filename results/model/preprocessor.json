@@ -1,0 +1,97 @@
+{
+  "numeric_features": [
+    "tenure_months",
+    "monthly_charges",
+    "total_charges",
+    "num_services",
+    "avg_monthly_usage_gb",
+    "support_tickets_90d",
+    "late_payments_12m"
+  ],
+  "categorical_features": [
+    "contract",
+    "payment_method"
+  ],
+  "stats": {
+    "tenure_months": {
+      "median": 17.0,
+      "mean": 21.99375,
+      "std": 17.95300469570948,
+      "observed": 960
+    },
+    "monthly_charges": {
+      "median": 68.525,
+      "mean": 68.38642708333333,
+      "std": 17.41626662553621,
+      "observed": 960
+    },
+    "total_charges": {
+      "median": 1112.42,
+      "mean": 1431.1475729166666,
+      "std": 1156.9968561557173,
+      "observed": 897
+    },
+    "num_services": {
+      "median": 3.0,
+      "mean": 3.4895833333333335,
+      "std": 1.6813610041834828,
+      "observed": 960
+    },
+    "avg_monthly_usage_gb": {
+      "median": 48.53,
+      "mean": 48.71896875000001,
+      "std": 15.976660134104689,
+      "observed": 960
+    },
+    "support_tickets_90d": {
+      "median": 1.0,
+      "mean": 1.1520833333333333,
+      "std": 1.0296620771182918,
+      "observed": 960
+    },
+    "late_payments_12m": {
+      "median": 0.0,
+      "mean": 0.6833333333333333,
+      "std": 0.8339997335464535,
+      "observed": 960
+    }
+  },
+  "categories": {
+    "contract": [
+      "month-to-month",
+      "one_year",
+      "two_year"
+    ],
+    "payment_method": [
+      "bank_transfer",
+      "credit_card",
+      "electronic_check",
+      "mailed_check"
+    ]
+  },
+  "missing_counts": {
+    "tenure_months": 0,
+    "monthly_charges": 0,
+    "total_charges": 63,
+    "num_services": 0,
+    "avg_monthly_usage_gb": 0,
+    "support_tickets_90d": 0,
+    "late_payments_12m": 0
+  },
+  "feature_names": [
+    "tenure_months",
+    "monthly_charges",
+    "total_charges",
+    "num_services",
+    "avg_monthly_usage_gb",
+    "support_tickets_90d",
+    "late_payments_12m",
+    "contract=month-to-month",
+    "contract=one_year",
+    "contract=two_year",
+    "payment_method=bank_transfer",
+    "payment_method=credit_card",
+    "payment_method=electronic_check",
+    "payment_method=mailed_check"
+  ]
+}

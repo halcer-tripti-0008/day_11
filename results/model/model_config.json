@@ -1,0 +1,13 @@
+{
+  "layer_sizes": [
+    14,
+    16,
+    8,
+    1
+  ],
+  "hidden_activation": "relu",
+  "output_activation": "sigmoid",
+  "initialisation": "he_normal",
+  "seed": 42,
+  "threshold": 0.35
+}

@@ -1,0 +1,10 @@
+{
+  "data": "C:\\Users\\Tript\\OneDrive\\Documents\\day_11\\data\\churn.csv",
+  "results": "C:\\Users\\Tript\\OneDrive\\Documents\\day_11\\results",
+  "seed": 42,
+  "epochs": 300,
+  "batch_size": 64,
+  "learning_rate": 0.005,
+  "patience": 30,
+  "ablation": true
+}

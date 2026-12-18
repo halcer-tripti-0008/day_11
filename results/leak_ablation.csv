@@ -1,0 +1,3 @@
+variant,n_features,validation_roc_auc,validation_f1,test_roc_auc,test_f1,test_accuracy,test_brier
+clean (leakage columns dropped),14,0.785500,0.613445,0.819182,0.638655,0.731250,0.158065
+leaky (churn_reason_code + retention_offer included),16,1.000000,1.000000,1.000000,0.989899,0.993750,0.013517

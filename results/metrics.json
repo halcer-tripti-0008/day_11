@@ -1,0 +1,239 @@
+{
+  "task": {
+    "type": "binary_classification",
+    "positive_class": "churned",
+    "loss": "binary_cross_entropy_with_logits",
+    "output_activation": "sigmoid",
+    "metric_primary": "validation_roc_auc",
+    "metric_decision": "validation_f1 at tuned threshold"
+  },
+  "dataset": {
+    "path": "churn.csv",
+    "rows": 1600,
+    "positives": 499,
+    "positive_rate": 0.311875,
+    "fingerprint": "8980444859cdd1c6",
+    "leakage_columns_dropped": [
+      "churn_reason_code",
+      "retention_offer"
+    ]
+  },
+  "seed": 42,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "git_commit": null,
+    "generated_utc": "2026-12-18T12:21:22Z"
+  },
+  "split_summary": {
+    "train": {
+      "n": 960,
+      "positives": 299,
+      "positive_rate": 0.31145833333333334,
+      "fraction": 0.6
+    },
+    "validation": {
+      "n": 320,
+      "positives": 100,
+      "positive_rate": 0.3125,
+      "fraction": 0.2
+    },
+    "test": {
+      "n": 320,
+      "positives": 100,
+      "positive_rate": 0.3125,
+      "fraction": 0.2
+    }
+  },
+  "architecture": {
+    "layer_sizes": [
+      14,
+      16,
+      8,
+      1
+    ],
+    "hidden_activation": "relu",
+    "output_activation": "sigmoid",
+    "initialisation": "he_normal",
+    "n_parameters": 385
+  },
+  "shapes": [
+    {
+      "layer": 1,
+      "name": "dense_1",
+      "activation": "relu",
+      "linear_z": false,
+      "input_shape": [
+        64,
+        14
+      ],
+      "weight_shape": [
+        14,
+        16
+      ],
+      "bias_shape": [
+        16
+      ],
+      "output_shape": [
+        64,
+        16
+      ],
+      "parameters": 240
+    },
+    {
+      "layer": 2,
+      "name": "dense_2",
+      "activation": "relu",
+      "linear_z": false,
+      "input_shape": [
+        64,
+        16
+      ],
+      "weight_shape": [
+        16,
+        8
+      ],
+      "bias_shape": [
+        8
+      ],
+      "output_shape": [
+        64,
+        8
+      ],
+      "parameters": 136
+    },
+    {
+      "layer": 3,
+      "name": "dense_3",
+      "activation": "sigmoid",
+      "linear_z": true,
+      "input_shape": [
+        64,
+        8
+      ],
+      "weight_shape": [
+        8,
+        1
+      ],
+      "bias_shape": [
+        1
+      ],
+      "output_shape": [
+        64,
+        1
+      ],
+      "parameters": 9
+    }
+  ],
+  "feature_names": [
+    "tenure_months",
+    "monthly_charges",
+    "total_charges",
+    "num_services",
+    "avg_monthly_usage_gb",
+    "support_tickets_90d",
+    "late_payments_12m",
+    "contract=month-to-month",
+    "contract=one_year",
+    "contract=two_year",
+    "payment_method=bank_transfer",
+    "payment_method=credit_card",
+    "payment_method=electronic_check",
+    "payment_method=mailed_check"
+  ],
+  "training_config": {
+    "epochs": 300,
+    "batch_size": 64,
+    "learning_rate": 0.005,
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.999,
+    "adam_epsilon": 1e-08,
+    "l2_penalty": 0.03,
+    "early_stopping_patience": 30,
+    "early_stopping_min_delta": 0.0001,
+    "shuffle_seed": 42
+  },
+  "training": {
+    "best_epoch": 48,
+    "epochs_run": 78.0,
+    "best_validation_loss": 0.5072897507207572,
+    "final_train_loss": 0.47425479783770125,
+    "final_validation_loss": 0.5107696895621203,
+    "final_gap_validation_minus_train": 0.036514891724419074,
+    "final_train_accuracy": 0.7458333333333333,
+    "final_validation_accuracy": 0.734375,
+    "accuracy_gap": 0.011458333333333348,
+    "validation_auc_at_best_epoch": 0.7855,
+    "converged": 0.0,
+    "early_stopped": 1.0,
+    "baseline_loss": 0.6202625380183613,
+    "relative_loss_reduction": 0.23539667678001508,
+    "stopped_epoch": 78,
+    "seconds": 0.439,
+    "n_batches_per_epoch": 15,
+    "verdict": "healthy_generalisation",
+    "verdict_reason": "training and validation loss stay within 0.037 of each other (train 0.474, validation 0.511) and both beat the constant-predictor loss 0.620, so the model is neither starving nor memorising"
+  },
+  "threshold": 0.35,
+  "metrics": {
+    "train": {
+      "n": 960,
+      "positives": 299,
+      "positive_rate": 0.31145833333333334,
+      "threshold": 0.35,
+      "accuracy": 0.7375,
+      "balanced_accuracy": 0.7397780802372,
+      "precision": 0.5588972431077694,
+      "recall": 0.745819397993311,
+      "f1": 0.6389684813753582,
+      "specificity": 0.7337367624810892,
+      "roc_auc": 0.8178092380552421,
+      "log_loss": 0.47505678608535595,
+      "brier": 0.15892850080945858,
+      "true_negative": 485,
+      "false_positive": 176,
+      "false_negative": 76,
+      "true_positive": 223
+    },
+    "validation": {
+      "n": 320,
+      "positives": 100,
+      "positive_rate": 0.3125,
+      "threshold": 0.35,
+      "accuracy": 0.7125,
+      "balanced_accuracy": 0.7172727272727273,
+      "precision": 0.5289855072463768,
+      "recall": 0.73,
+      "f1": 0.6134453781512604,
+      "specificity": 0.7045454545454546,
+      "roc_auc": 0.7855,
+      "log_loss": 0.5072897507207572,
+      "brier": 0.17056315556810184,
+      "true_negative": 155,
+      "false_positive": 65,
+      "false_negative": 27,
+      "true_positive": 73
+    },
+    "test": {
+      "n": 320,
+      "positives": 100,
+      "positive_rate": 0.3125,
+      "threshold": 0.35,
+      "accuracy": 0.73125,
+      "balanced_accuracy": 0.739090909090909,
+      "precision": 0.5507246376811594,
+      "recall": 0.76,
+      "f1": 0.638655462184874,
+      "specificity": 0.7181818181818181,
+      "roc_auc": 0.8191818181818182,
+      "log_loss": 0.4782953492358513,
+      "brier": 0.15806546194251864,
+      "true_negative": 158,
+      "false_positive": 62,
+      "false_negative": 24,
+      "true_positive": 76
+    }
+  },
+  "seconds": 0.529
+}

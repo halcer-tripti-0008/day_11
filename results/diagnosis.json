@@ -1,0 +1,38 @@
+{
+  "verdict": "healthy_generalisation",
+  "verdict_reason": "training and validation loss stay within 0.037 of each other (train 0.474, validation 0.511) and both beat the constant-predictor loss 0.620, so the model is neither starving nor memorising",
+  "n_errors_in_test": 86,
+  "learning_curve_plots": {
+    "loss": "learning_curves.svg",
+    "scores": "learning_curves_scores.svg"
+  },
+  "error_examples": "error_analysis.csv",
+  "ablation": {
+    "clean": {
+      "variant": "clean (leakage columns dropped)",
+      "n_features": 14,
+      "validation_roc_auc": 0.7855,
+      "validation_f1": 0.6134453781512604,
+      "test_roc_auc": 0.8191818181818182,
+      "test_f1": 0.638655462184874,
+      "test_accuracy": 0.73125,
+      "test_brier": 0.15806546194251864
+    },
+    "leaky": {
+      "variant": "leaky (churn_reason_code + retention_offer included)",
+      "n_features": 16,
+      "validation_roc_auc": 1.0,
+      "validation_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_f1": 0.98989898989899,
+      "test_accuracy": 0.99375,
+      "test_brier": 0.013517242717787753
+    },
+    "delta": {
+      "validation_roc_auc": 0.21450000000000002,
+      "test_roc_auc": 0.18081818181818177,
+      "test_f1": 0.35124352771411593
+    },
+    "leaky_threshold": 0.15
+  }
+}

@@ -11,7 +11,7 @@ Given account, billing and support-usage data, predict whether a subscriber will
 | | |
 |---|---|
 | **Task** | binary classification, 31.2% positives |
-| **Dataset** | `data/churn.csv` — 1,600 rows, 12 raw columns, 99 missing `total_charges` values |
+| **Dataset** | `data/churn.csv` — 1,600 rows, 13 columns (11 candidate features + target + id), 111 missing `total_charges` values |
 | **Split** | seeded stratified 60 / 20 / 20 → 960 / 320 / 320 rows, identical churn rate in each |
 | **Network** | `14 → 16 (ReLU) → 8 (ReLU) → 1 (sigmoid)`, 385 parameters |
 | **Loss** | binary cross-entropy on logits (the task's loss, see §6) |
@@ -185,9 +185,9 @@ The rules that keep the shapes honest:
 
 The output layer is stored as a **linear** unit on purpose: `forward()` returns the logit, and the
 output activation lives inside the loss (`binary_cross_entropy_with_logits`). Squashing before the
-loss and then differentiating again is the double-sigmoid bug documented in §11 — it makes every
-prediction sit in (0.5, 0.73), which looks like a "model that cannot learn" but is really a shape
-contract violation.
+loss and then differentiating again is the double-sigmoid bug documented in `REPORT.md` — it makes
+every prediction sit in (0.5, 0.73), which looks like a "model that cannot learn" but is really a
+shape contract violation.
 
 ## 6. Loss matches the task
 
@@ -241,8 +241,9 @@ Intuition: `m` is momentum (keep moving in the direction the gradient has consis
 scales the step down where the gradient has been large (preventing one huge feature from dominating),
 and the bias correction stops the first few steps from being artificially tiny. L2 is folded into the
 gradient (`g ← g + λw`), which is weight decay: it pulls weights toward zero unless the data insists
-otherwise. In this run the learning rate is 0.005 and every parameter moves about `lr` per step in
-the early epochs, then less as `v̂` grows.
+otherwise. In this run the learning rate is 0.005, so while a parameter's gradient keeps pointing the
+same way its effective step is close to `lr` per update; it shrinks only where the recent gradient is
+small relative to its own history (`m̂/√v̂ < 1`) and grows where the gradient is unusually steady.
 
 `src/nn.py` is verified by central finite differences:
 `tests/test_gradients.py` asserts `max |analytic − numeric| < 1e-7` on the real 14-16-8-1
@@ -310,19 +311,21 @@ toward churn and toward retention. Full table: `results/error_analysis.csv`.
 |---|---|---|---|
 | false_positive | C100419 | 0.680 | high monthly charges (49% of the attribution) + month-to-month contract; the network expected a cancellation that did not happen |
 | false_negative | C100263 | 0.026 | 3 support tickets push toward churn, but a long tenure (−0.95) and a large lifetime total dominate; a genuine miss, the customer left despite looking loyal |
-| false_positive | C100948 | 0.350 | sits exactly on the boundary (0.350) — a coin-flip decided by tenure |
-| false_negative | C101099 | 0.347 | also on the boundary (0.347); the same features that made it look loyal are 23% / 18% of the attribution |
+| false_positive | C100948 | 0.350 | a boundary case (0.350): tenure and month-to-month push toward churn, low monthly charges (−1.01) very nearly cancels them |
+| false_negative | C101099 | 0.347 | also on the boundary (0.347); month-to-month and tenure push toward churn, but low usage and no late payments keep it 0.003 below the line |
 | false_positive | C100726 | 0.680 | monthly charges again (46%) |
 | false_positive | C100874 | 0.673 | monthly charges (53%) |
 | true_positive | C101325 | 0.352 | just above the boundary; correctly caught |
 | true_negative | C101388 | 0.011 | low charges and long tenure dominate — a confident, correct retention call |
 | true_negative | C101581 | 0.010 | same pattern, no feature pushing toward churn at all |
 
-Reading the pattern honestly: the false positives cluster on *price* (high `monthly_charges` on a
-month-to-month contract) while the false negatives are customers whose loyalty signals (tenure,
-lifetime value) outweigh their friction signals (tickets). The model has learned a monotone
-price/tenure story, which is what the generator contains — but it cannot see the unobserved reasons
-(a competitor promotion, a move) that actually decided those 86 cases.
+Reading the pattern honestly: the two confident false positives are decided by *price* (high
+`monthly_charges`, 46–53% of the attribution, on a month-to-month contract), the two boundary cases
+are near-ties between tenure/month-to-month and low price or usage, and the false negative C100263 is
+a customer whose loyalty signals (tenure −0.95, lifetime value −0.51) swamped three support tickets.
+The model has learned a monotone price/tenure story, which is what the generator contains — but it
+cannot see the unobserved reasons (a competitor promotion, a move) that actually decided those 86
+cases.
 
 **Leakage ablation** — identical split, seed, architecture and epochs; the only change is handing the
 model the two post-outcome columns:
@@ -344,7 +347,7 @@ before anything is fitted. Artifacts: `results/leak_ablation.csv`, `results/leak
   `config.LEAKAGE_COLUMNS`), so any model using them is invalid regardless of its score.
 * The cost of a false positive equals the cost of a false negative. If a missed churner is worth
   more than a wasted retention offer, lower the threshold — the sweep file gives the curve.
-* `total_charges` missingness (6.2%) is unrelated to the label (it is a billing-export fault in the
+* `total_charges` missingness (6.9%) is unrelated to the label (it is a billing-export fault in the
   generator), so median imputation does not bias the estimate. On real data that assumption needs a
   test.
 * Rows are independent; there is no time dimension. A production churn model must split by time, not
@@ -362,11 +365,12 @@ before anything is fitted. Artifacts: `results/leak_ablation.csv`, `results/leak
 * **Threshold transfer.** The F1-optimal threshold (0.35) is chosen on 320 validation rows; the seed
   sweep shows the optimum moving between 0.30 and 0.40, which moves test F1 by up to 0.13. Treat the
   threshold as a business parameter tuned on more data, not as a constant.
-* **Calibration is unverified.** Log loss (0.478) and Brier (0.158) are reported, but with 3.5k
-  parameters-per-row ratio and no calibration set, the probabilities should not be read as
+* **Calibration is unverified.** Log loss (0.478) and Brier (0.158) are reported, but with 385
+  parameters fitted on 960 rows (0.40 parameters per row, and only 299 positives) and no calibration
+  set, the probabilities should not be read as
   "0.68 means 68 out of 100". Only the ranking (AUC) and the thresholded decision were validated.
 * **One architecture, chosen a priori**, two hidden layers of 16 and 8. A small grid over learning
-  rate (0.003–0.01) and L2 (1e-4–0.03) was run on validation data only; a wider search would mostly
+  rate (0.003–0.01) and L2 (1e-4–0.05) was run on validation data only; a wider search would mostly
   fit seed noise on 960 rows.
 * **No early-stopping on the metric that matters.** Selection uses validation loss (a proper scoring
   rule) while the headline metric is F1; a run can have its best F1 at a different epoch.

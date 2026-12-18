@@ -80,7 +80,7 @@
   distributions the generator needs: normal, gamma, Poisson, weighted choice, shuffle).
 - `src/report.py`, `train.py`, `predict.py`, `robustness.py` — console + markdown reporting, the
   training CLI, single-customer scoring from saved artifacts, and the 5-seed sweep.
-- `tests/` — 145 tests across 9 modules, including numerical gradient checks, leakage isolation,
+- `tests/` — 145 tests across 12 modules, including numerical gradient checks, leakage isolation,
   determinism, CLI smoke tests and an explicit acceptance-criteria module.
 
 ## Tests / experiment results

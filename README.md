@@ -130,6 +130,15 @@ actual retain              158      62
        churn                24      76
 ```
 
+**Why these metrics.** Accuracy alone is misleading here: predicting "nobody churns" already scores
+0.688 test accuracy while being useless. So the report is built around three complementary views —
+**ROC-AUC** (0.819) as the threshold-free ranking measure that does not depend on the 31% base rate,
+**F1 on the churn class** (0.639) as the single number that punishes both missed churners and
+needless offers, and **log loss / Brier** (0.478 / 0.158) to keep the probabilities honest rather
+than only their ordering. Precision and recall are reported separately because the trade-off between
+them is the actual business decision: at threshold 0.35 the model catches 76 of 100 churners and
+wrongly flags 62 of 220 retained customers.
+
 Reference points, so the score is readable rather than impressive-sounding:
 
 * A constant "everyone stays" predictor scores 0.688 accuracy and **0.000** churn recall.
@@ -137,9 +146,9 @@ Reference points, so the score is readable rather than impressive-sounding:
   ROC-AUC **0.778** — the ANN's 0.785 is in line with the linear ceiling, which is expected because
   the generator's log-odds are linear. The network buys nothing magical here; it is a correctness
   demonstration, not a modelling breakthrough.
-* Threshold 0.35 trades precision (0.55) for recall (0.76): 76 of 100 churners are caught, and 62 of
-  220 retained customers are wrongly flagged. That trade-off is a business decision, not a
-  statistical one — see `results/threshold_sweep.csv` for the full curve.
+* The 0.35 threshold trades precision (0.55) for recall (0.76). Which side of that trade-off is
+  right is a business decision, not a statistical one — see `results/threshold_sweep.csv` for the
+  full curve.
 
 Multi-seed robustness (`results/seed_sweep.csv`, seeds 40–44, each with a **different split** *and*
 different initialisation):

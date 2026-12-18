@@ -1,6 +1,6 @@
 # Day 11 run summary - churn ANN
 
-Seed **42** · dataset `churn.csv` (1600 rows, 0.312 churn rate) · total run time 0.529 s
+Seed **42** · dataset `churn.csv` (1600 rows, 0.312 churn rate) · total run time 0.453 s
 
 Task: **binary_classification** · loss `binary_cross_entropy_with_logits` · output activation `sigmoid` · decision threshold **0.35** (tuned on validation only)
 
@@ -44,7 +44,7 @@ Loss/task pairing (why binary cross-entropy):
 - final train loss 0.4743 vs validation loss 0.5108 (gap +0.0365)
 - constant-predictor reference loss 0.6203 -> the network reduces training loss by 23.5%
 - final train accuracy 0.746 vs validation accuracy 0.734
-- fit time 0.439 s
+- fit time 0.366 s
 - diagnosis: **healthy_generalisation** - training and validation loss stay within 0.037 of each other (train 0.474, validation 0.511) and both beat the constant-predictor loss 0.620, so the model is neither starving nor memorising.
 
 ## 4. Metrics

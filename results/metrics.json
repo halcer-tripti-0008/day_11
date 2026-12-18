@@ -23,8 +23,8 @@
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",
     "numpy": "2.5.5",
-    "git_commit": null,
-    "generated_utc": "2026-12-18T12:21:22Z"
+    "git_commit": "588b8cf",
+    "generated_utc": "2026-12-18T12:25:21Z"
   },
   "split_summary": {
     "train": {
@@ -170,7 +170,7 @@
     "baseline_loss": 0.6202625380183613,
     "relative_loss_reduction": 0.23539667678001508,
     "stopped_epoch": 78,
-    "seconds": 0.439,
+    "seconds": 0.366,
     "n_batches_per_epoch": 15,
     "verdict": "healthy_generalisation",
     "verdict_reason": "training and validation loss stay within 0.037 of each other (train 0.474, validation 0.511) and both beat the constant-predictor loss 0.620, so the model is neither starving nor memorising"
@@ -235,5 +235,5 @@
       "true_positive": 76
     }
   },
-  "seconds": 0.529
+  "seconds": 0.453
 }

@@ -3,7 +3,7 @@
 **Program:** 30-Day ML/DL Foundation to GenAI Engineering
 **Topic:** Deep Learning Fundamentals & ANN — a churn network built and verified from first principles
 **Date:** 2026-12-18
-**Deliverable:** `day_11/` — NumPy ANN, 144 passing tests, committed results, this report
+**Deliverable:** `day_11/` — NumPy ANN, 145 passing tests, committed results, this report
 
 ---
 
@@ -20,8 +20,8 @@
 - **Logits versus probabilities.** Numerically stable BCE takes logits and differentiates through its
   own sigmoid. Applying the sigmoid in the layer *and* again in the loss is the double-squash mistake
   that produces probabilities trapped in (0.5, 0.73).
-- **Backpropagation ≠ learning.** Backprop computes `∂L/∂w`; Adam turns that into a step. Momentum,
-  second-moment scaling and bias correction each have a distinct job.
+- **Backpropagation is not learning.** Backprop computes `∂L/∂w`; Adam turns that into a step.
+  Momentum, second-moment scaling and bias correction each have a distinct job.
 - **Batch vs epoch vs checkpoint.** 64-row batches → 15 updates per epoch; validation loss selects the
   epoch-48 checkpoint, not the last epoch; patience 30 stopped the run at 78/300.
 - **Leakage as a measurable failure mode.** Two post-outcome columns take test ROC-AUC from 0.819 to
@@ -36,13 +36,13 @@
 
 - **The dimension trace.** 14 encoded features → 16 ReLU units (240 parameters) → 8 ReLU units (136)
   → 1 logit (9). 385 parameters total; a 64-row batch is `(64,14) → (64,16) → (64,8) → (64,1)`.
-- **The gradient of this specific loss.** With `z` the logit and `y` the label, `dL/dz = (σ(z) − y)/n`.
+- **The gradient of this specific loss.** With `z` the logit and `y` the label, `dL/dz = (σ(z) - y)/n`.
   Everything upstream is just `dZ` pushed through each layer's transpose.
 - **Why ReLU helps gradient flow.** Its derivative is 1 on the positive side, so gradients do not
-  shrink layer by layer the way repeated sigmoid derivatives (≤0.25) do. The price is dead units and
-  a kink at 0 — which is also why the ReLU finite-difference test needs units off the kink.
+  shrink layer by layer the way repeated sigmoid derivatives (at most 0.25) do. The price is dead
+  units and a kink at 0 — which is also why the ReLU finite-difference test needs units off the kink.
 - **Why validation loss, not training loss.** Training loss is the quantity being optimised, so it
-  always improves; validation loss is the only unbiased early-warning for memorisation, and it is what
+  always improves; validation loss is the only unbiased early warning for memorisation, and it is what
   chooses the checkpoint and the threshold.
 - **Why the split precedes preprocessing.** A median or mean computed over all rows encodes information
   from validation/test into training. The corrupted-test-rows test proves the fit is untouched.
@@ -80,13 +80,13 @@
   distributions the generator needs: normal, gamma, Poisson, weighted choice, shuffle).
 - `src/report.py`, `train.py`, `predict.py`, `robustness.py` — console + markdown reporting, the
   training CLI, single-customer scoring from saved artifacts, and the 5-seed sweep.
-- `tests/` — 144 tests across 9 modules, including numerical gradient checks, leakage isolation,
+- `tests/` — 145 tests across 9 modules, including numerical gradient checks, leakage isolation,
   determinism, CLI smoke tests and an explicit acceptance-criteria module.
 
 ## Tests / experiment results
 
-- **Tests:** `144 passed` in ~11 s (`results/pytest_output.txt`). Notably:
-  - gradient check on the real 14-16-8-1 network: `max |analytic − numeric| = 1.0e-10`;
+- **Tests:** `145 passed` in ~10 s (`results/pytest_output.txt`). Notably:
+  - gradient check on the real 14-16-8-1 network: `max |analytic - numeric| = 1.0e-10`;
   - same seed twice → identical metrics *and* identical weight vectors;
   - test rows replaced with garbage → preprocessing stats, threshold, curve and weights unchanged;
   - leaky variant → test ROC-AUC 1.000 vs clean 0.819.
@@ -100,12 +100,12 @@
 
   Threshold 0.35 (validation F1 optimum). Test confusion: TN 158, FP 62, FN 24, TP 76.
   Constant-predictor loss 0.620 → the network reduces training loss by 23.5%.
-- **Seed sweep (40–44):** validation ROC-AUC 0.800 ± 0.016, test ROC-AUC 0.799 ± 0.011, test F1 0.602.
+- **Seed sweep (40-44):** validation ROC-AUC 0.800 ± 0.016, test ROC-AUC 0.799 ± 0.011, test F1 0.602.
 - **Ablation:** +0.181 test ROC-AUC and +0.351 test F1 from two post-outcome columns — the size of the
   gain is the size of the lie.
 - **Error review:** 4 false positives + 2 false negatives + 3 correct examples, each with an
-  attribution. False positives cluster on price (monthly charges 46–53% of the attribution);
-  false negatives are loyal-looking accounts (tenure −0.95) whose friction signals were outweighed.
+  attribution. False positives cluster on price (monthly charges 46-53% of the attribution);
+  false negatives are loyal-looking accounts (tenure -0.95) whose friction signals were outweighed.
 
 ## One bug or challenge and its root cause
 
@@ -127,7 +127,7 @@ last layer so the activation derivative is applied exactly once, by the loss tha
 
 *How it was caught and how it stays caught.* The symptom (constant predictions) looked like a learning
 rate problem, which is what made it dangerous. The decisive evidence was the gradient check:
-`max |analytic − numeric| = 0.126` on a three-layer stack, and a finite difference of 0.0406 where the
+`max |analytic - numeric| = 0.126` on a three-layer stack, and a finite difference of 0.0406 where the
 closed form said 0.1366 for a single-logit model. `tests/test_gradients.py` now checks
 `< 1e-7` on the real architecture plus a softmax head, and `tests/test_shapes.py` asserts that
 `predict_proba` is the only place the sigmoid appears (the output layer's activation must be linear).
@@ -150,14 +150,14 @@ list never contains them, and the leaky one always gains more than 0.05 AUC (so 
 stops leaking, the test fails and the documentation gets updated rather than going stale).
 
 The same "make it measurable" principle drove two other choices: the threshold is tuned only on
-validation (and the fact that it shifts 0.30–0.40 across seeds is reported, not hidden), and the
+validation (and the fact that it shifts 0.30-0.40 across seeds is reported, not hidden), and the
 architecture/hyperparameters were fixed before looking at test data, with the small lr/L2 grid scored
 on validation only.
 
 ## Blocker and what I tried
 
 **Blocker: the machine's application-control policy blocks compiled extensions.** `pandas`,
-`scikit-learn` and `matplotlib` all fail with `ImportError: DLL load failed … blocked by an
+`scikit-learn` and `matplotlib` all fail with `ImportError: DLL load failed ... blocked by an
 Application Control policy`, and `numpy.random`'s extension is blocked too. A fresh virtualenv
 reproduced it, so it is machine policy, not a broken install.
 

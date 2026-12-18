@@ -18,7 +18,7 @@ Given account, billing and support-usage data, predict whether a subscriber will
 | **Optimiser** | Adam, lr 0.005, L2 0.03, batch 64, early stopping (patience 30) |
 | **Test result** | accuracy **0.731**, F1 **0.639**, ROC-AUC **0.819**, log loss **0.478** |
 | **Robustness** | validation ROC-AUC **0.800 ± 0.016** over 5 seeds that re-split *and* re-init |
-| **Tests** | 144 pytest tests, all passing (`results/pytest_output.txt`) |
+| **Tests** | 145 pytest tests, all passing (`results/pytest_output.txt`) |
 | **Runtime** | full training run 0.44 s on CPU |
 
 Everything is implemented in this repository: layers, activations, losses, backpropagation, Adam,
@@ -47,7 +47,7 @@ day_11/
 ├── train.py                    # CLI: train + diagnose + write results/
 ├── predict.py                  # CLI: score one customer from the saved model
 ├── robustness.py               # CLI: seed sweep
-├── tests/                      # 144 tests: shapes, gradients, losses, metrics, leakage, CLI
+├── tests/                      # 145 tests: shapes, gradients, losses, metrics, leakage, CLI
 └── results/                    # committed evidence (metrics, curves, errors, logs, model)
 ```
 
@@ -57,7 +57,7 @@ Commands:
 python train.py                 # full run → results/ (seed 42, ~1 s)
 python robustness.py            # 5-seed sweep → results/seed_sweep.csv
 python predict.py               # score the example customer
-python -m pytest                # 144 tests
+python -m pytest                # 145 tests
 ```
 
 ## 2. Setup
